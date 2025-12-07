@@ -1,0 +1,16 @@
+{
+  "name": "mongoapp",
+  "version": "1.0.0",
+  "description": "MongoDB application with Express for Lab 3",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "author": "Іщенко Євгеній Романович, КІ-221",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2",
+    "mongodb": "^6.3.0"
+  }
+}
+

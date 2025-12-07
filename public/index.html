@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Список користувачів</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .container {
+            max-width: 1200px;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: none;
+            margin-bottom: 30px;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 20px;
+        }
+        .card-header h2 {
+            margin: 0;
+            font-weight: 600;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 25px;
+            transition: transform 0.2s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-secondary {
+            border-radius: 8px;
+            padding: 10px 25px;
+        }
+        .table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .table thead th {
+            border: none;
+            padding: 15px;
+            font-weight: 600;
+        }
+        .table tbody td {
+            padding: 15px;
+            vertical-align: middle;
+        }
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+            transition: background-color 0.2s;
+        }
+        .action-link {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 10px;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: all 0.2s;
+            display: inline-block;
+        }
+        .action-link:hover {
+            background-color: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+        .action-link.delete {
+            color: #dc3545;
+        }
+        .action-link.delete:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+        .badge {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-users me-2"></i>Список користувачів</h2>
+            </div>
+            <div class="card-body">
+                <form name="userForm" class="mb-4">
+                    <input type="hidden" name="id" value="0" />
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <label for="name" class="form-label">
+                                    <i class="fas fa-user me-2"></i>Ім'я:
+                                </label>
+                                <input class="form-control" name="name" id="name" placeholder="Введіть ім'я" required />
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <label for="age" class="form-label">
+                                    <i class="fas fa-birthday-cake me-2"></i>Вік:
+                                </label>
+                                <input type="number" class="form-control" name="age" id="age" placeholder="Введіть вік" min="1" max="120" required />
+                            </div>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <div class="form-group w-100">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-save me-2"></i>Зберегти
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <button type="button" id="reset" class="btn btn-secondary">
+                                <i class="fas fa-redo me-2"></i>Скинути
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-hashtag me-2"></i>ID</th>
+                                <th><i class="fas fa-user me-2"></i>Ім'я</th>
+                                <th><i class="fas fa-birthday-cake me-2"></i>Вік</th>
+                                <th><i class="fas fa-cog me-2"></i>Дії</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr>
+                                <td colspan="4" class="empty-state">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    <div>Завантаження...</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Получение всех пользователей
+        async function GetUsers() {
+            try {
+                console.log("📥 Запит на отримання списку користувачів...");
+                
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000); // Таймаут 5 секунд
+                
+                const response = await fetch("/api/users", {
+                    method: "GET",
+                    headers: { "Accept": "application/json" },
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+                console.log("📥 Отримано відповідь GET /api/users, статус:", response.status);
+
+                if (response.ok === true) {
+                    const users = await response.json();
+                    console.log("✅ Отримано користувачів:", users.length, users);
+                    let tbody = document.querySelector("#usersTableBody");
+                    
+                    if (!tbody) {
+                        console.error("❌ Елемент #usersTableBody не знайдено!");
+                        return;
+                    }
+                    
+                    tbody.innerHTML = "";
+
+                    if (users.length === 0) {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="4" class="empty-state">
+                                    <i class="fas fa-inbox"></i>
+                                    <div>Немає користувачів. Додайте першого!</div>
+                                </td>
+                            </tr>
+                        `;
+                        return;
+                    }
+
+                    users.forEach(user => {
+                        tbody.append(row(user));
+                    });
+                    console.log("✅ Список користувачів оновлено");
+                } else {
+                    const errorText = await response.text();
+                    let errorData;
+                    try {
+                        errorData = JSON.parse(errorText);
+                    } catch {
+                        errorData = {error: errorText || "Невідома помилка"};
+                    }
+                    console.error("❌ Помилка при отриманні користувачів:", errorData);
+                    const tbody = document.querySelector("#usersTableBody");
+                    if (tbody) {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="4" class="empty-state">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <div>Помилка завантаження даних: ${errorData.error || "Невідома помилка"}</div>
+                                </td>
+                            </tr>
+                        `;
+                    }
+                }
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    console.error("❌ Таймаут запиту GET /api/users");
+                    const tbody = document.querySelector("#usersTableBody");
+                    if (tbody) {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="4" class="empty-state">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <div>Таймаут запиту. Перевірте підключення до сервера.</div>
+                                    <button onclick="GetUsers()" class="btn btn-primary mt-2">Спробувати ще раз</button>
+                                </td>
+                            </tr>
+                        `;
+                    }
+                } else {
+                    console.error("❌ Помилка при отриманні користувачів:", error);
+                    const tbody = document.querySelector("#usersTableBody");
+                    if (tbody) {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="4" class="empty-state">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <div>Помилка завантаження даних: ${error.message || "Невідома помилка"}</div>
+                                    <button onclick="GetUsers()" class="btn btn-primary mt-2">Спробувати ще раз</button>
+                                </td>
+                            </tr>
+                        `;
+                    }
+                }
+            }
+        }
+
+        // Получение одного пользователя
+        async function GetUser(id) {
+            try {
+                const response = await fetch("/api/users/" + id, {
+                    method: "GET",
+                    headers: { "Accept": "application/json" }
+                });
+
+                if (response.ok === true) {
+                    const user = await response.json();
+                    const form = document.forms["userForm"];
+                    form.elements["id"].value = user._id;
+                    form.elements["name"].value = user.name;
+                    form.elements["age"].value = user.age;
+                    
+                    // Прокрутка к форме
+                    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            } catch (error) {
+                console.error("Помилка при отриманні користувача:", error);
+                alert("Помилка при завантаженні користувача");
+            }
+        }
+
+        // Добавление пользователя
+        let isSubmitting = false; // Защита от двойной отправки
+        
+        async function CreateUser(userName, userAge) {
+            if (isSubmitting) {
+                console.log("⏳ Запит вже виконується, очікуйте...");
+                return;
+            }
+            
+            isSubmitting = true;
+            
+            try {
+                console.log("📤 Відправляємо запит на додавання користувача:", {name: userName, age: userAge});
+                
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 10000); // Таймаут 10 секунд
+                
+                const response = await fetch("/api/users", {
+                    method: "POST",
+                    headers: { 
+                        "Accept": "application/json", 
+                        "Content-Type": "application/json" 
+                    },
+                    body: JSON.stringify({
+                        name: userName,
+                        age: parseInt(userAge, 10)
+                    }),
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+                console.log("📥 Отримано відповідь, статус:", response.status, response.statusText);
+
+                if (response.ok === true || response.status === 201) {
+                    const user = await response.json();
+                    console.log("✅ Користувача додано успішно:", user);
+                    reset();
+                    // Обновляем список сразу
+                    await GetUsers();
+                } else {
+                    const errorText = await response.text();
+                    let errorData;
+                    try {
+                        errorData = JSON.parse(errorText);
+                    } catch {
+                        errorData = {error: errorText || "Невідома помилка"};
+                    }
+                    console.error("❌ Помилка відповіді:", errorData);
+                    alert("Помилка при додаванні користувача: " + (errorData.error || "Невідома помилка"));
+                }
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    console.error("❌ Таймаут запиту");
+                    alert("Таймаут запиту. Перевірте підключення до сервера.");
+                } else {
+                    console.error("❌ Помилка при додаванні користувача:", error);
+                    alert("Помилка при додаванні користувача: " + error.message);
+                }
+            } finally {
+                isSubmitting = false;
+            }
+        }
+
+        // Изменение пользователя
+        async function EditUser(userId, userName, userAge) {
+            try {
+                const response = await fetch("/api/users", {
+                    method: "PUT",
+                    headers: { 
+                        "Accept": "application/json", 
+                        "Content-Type": "application/json" 
+                    },
+                    body: JSON.stringify({
+                        id: userId,
+                        name: userName,
+                        age: parseInt(userAge, 10)
+                    })
+                });
+
+                if (response.ok === true) {
+                    reset();
+                    GetUsers(); // Обновляем список
+                } else {
+                    alert("Помилка при оновленні користувача");
+                }
+            } catch (error) {
+                console.error("Помилка при оновленні користувача:", error);
+                alert("Помилка при оновленні користувача");
+            }
+        }
+
+        // Удаление пользователя
+        async function DeleteUser(id) {
+            if (!confirm("Ви впевнені, що хочете видалити цього користувача?")) {
+                return;
+            }
+
+            try {
+                console.log("🗑️ Відправляємо запит на видалення користувача:", id);
+                
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 10000);
+                
+                const response = await fetch("/api/users/" + id, {
+                    method: "DELETE",
+                    headers: { "Accept": "application/json" },
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+                console.log("📥 Отримано відповідь DELETE, статус:", response.status);
+
+                if (response.ok === true) {
+                    const deletedUser = await response.json();
+                    console.log("✅ Користувача видалено успішно:", deletedUser);
+                    await GetUsers(); // Обновляем список
+                } else {
+                    const errorText = await response.text();
+                    let errorData;
+                    try {
+                        errorData = JSON.parse(errorText);
+                    } catch {
+                        errorData = {error: errorText || "Невідома помилка"};
+                    }
+                    console.error("❌ Помилка при видаленні:", errorData);
+                    alert("Помилка при видаленні користувача: " + (errorData.error || "Невідома помилка"));
+                }
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    console.error("❌ Таймаут запиту на видалення");
+                    alert("Таймаут запиту. Спробуйте ще раз.");
+                } else {
+                    console.error("❌ Помилка при видаленні користувача:", error);
+                    alert("Помилка при видаленні користувача: " + error.message);
+                }
+            }
+        }
+
+        // сброс формы
+        function reset() {
+            try {
+                const form = document.forms["userForm"];
+                if (form && typeof form.reset === 'function') {
+                    form.reset();
+                    if (form.elements && form.elements["id"]) {
+                        form.elements["id"].value = 0;
+                    }
+                } else {
+                    // Альтернативный способ сброса
+                    const formElement = document.querySelector('form[name="userForm"]');
+                    if (formElement) {
+                        formElement.reset();
+                        const idInput = formElement.querySelector('input[name="id"]');
+                        if (idInput) {
+                            idInput.value = 0;
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error("Помилка при скиданні форми:", error);
+            }
+        }
+
+        // создание строки для таблицы
+        function row(user) {
+            const tr = document.createElement("tr");
+            tr.setAttribute("data-rowid", user._id);
+
+            const idTd = document.createElement("td");
+            const idBadge = document.createElement("span");
+            idBadge.className = "badge bg-secondary";
+            idBadge.textContent = user._id.toString().substring(0, 8) + "...";
+            idTd.append(idBadge);
+            tr.append(idTd);
+
+            const nameTd = document.createElement("td");
+            nameTd.innerHTML = `<strong>${user.name}</strong>`;
+            tr.append(nameTd);
+
+            const ageTd = document.createElement("td");
+            const ageBadge = document.createElement("span");
+            ageBadge.className = "badge bg-info";
+            ageBadge.textContent = user.age;
+            ageTd.append(ageBadge);
+            tr.append(ageTd);
+
+            const linksTd = document.createElement("td");
+
+            const editLink = document.createElement("a");
+            editLink.className = "action-link";
+            editLink.href = "#";
+            editLink.innerHTML = '<i class="fas fa-edit me-1"></i>Змінити';
+            editLink.addEventListener("click", e => {
+                e.preventDefault();
+                GetUser(user._id);
+            });
+            linksTd.append(editLink);
+
+            const removeLink = document.createElement("a");
+            removeLink.className = "action-link delete";
+            removeLink.href = "#";
+            removeLink.innerHTML = '<i class="fas fa-trash me-1"></i>Видалити';
+            removeLink.addEventListener("click", e => {
+                e.preventDefault();
+                DeleteUser(user._id);
+            });
+
+            linksTd.append(removeLink);
+            tr.appendChild(linksTd);
+
+            return tr;
+        }
+
+        // сброс значений формы
+        document.getElementById("reset").addEventListener("click", function (e) {
+            e.preventDefault();
+            reset();
+        });
+
+        // отправка формы
+        document.forms["userForm"].addEventListener("submit", e => {
+            e.preventDefault();
+            const form = document.forms["userForm"];
+            const id = form.elements["id"].value;
+            const name = form.elements["name"].value;
+            const age = form.elements["age"].value;
+
+            if (!name || !age) {
+                alert("Будь ласка, заповніть всі поля");
+                return;
+            }
+
+            if (id == 0 || id === "0") {
+                CreateUser(name, age);
+            } else {
+                EditUser(id, name, age);
+            }
+        });
+
+        // загрузка пользователей при загрузке страницы
+        GetUsers();
+    </script>
+</body>
+</html>
+
